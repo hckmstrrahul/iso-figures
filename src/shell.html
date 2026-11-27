@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isometric Figures</title>
+<style id="fig-css">
+  /* Layout: a single column of plates, one board per plate, scrolled vertically.
+     Every colour is a custom property; dark is the default, light is one attribute away. */
+  :root {
+    color-scheme: dark;
+    --bg:#0c0d0e; --panel:#141516; --edge:#222426;
+    --line:#3d4144; --detail:#2b2e30; --body:#17181a; --deck:#1b1d1f;
+    --ink:#868b8f; --ink-hi:#e6e8e9; --live:#f4f5f5;
+    --kn:#24272a; --kn-line:#565b5f; --ko:#4b4f53; --ko-line:#858a8e; --glass:#0b0c0c;
+    --lv1:#5b5f62; --lv2:#a4a8ab;
+    --wk:#cfd3d5; --wk-line:#5a5f63; --wk-ink:#16181a; --wk-ink2:#575c60; --wk-rule:#a9adb0;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg:#e9eaea; --panel:#f6f6f5; --edge:#d6d8d8;
+    --line:#8e9397; --detail:#c3c6c8; --body:#ececeb; --deck:#f3f3f2;
+    --ink:#6a6f73; --ink-hi:#16181a; --live:#0c0d0e;
+    --kn:#ffffff; --kn-line:#7b8084; --ko:#c4c7c9; --ko-line:#6a6f73; --glass:#dcdfdf;
+    --lv1:#b9bcbe; --lv2:#6f7376;
+    --wk:#ffffff; --wk-line:#7b8084; --wk-ink:#16181a; --wk-ink2:#6a6f73; --wk-rule:#c3c6c8;
+  }
+  /* drawing: hairlines that never scale, opaque faces so paint order hides what is behind */
+  .face   { fill:var(--body); stroke:var(--line); stroke-width:1; vector-effect:non-scaling-stroke; stroke-linejoin:round; }
+  .face.top { fill:var(--deck); }
+  .face.wall { stroke:none !important; }   /* a wall is fill only; its two silhouette lines are drawn separately */
+  .edge, .detail, .trace, .lead, .ring { fill:none; stroke-width:1; vector-effect:non-scaling-stroke; stroke-linejoin:round; }
+  .edge, .trace { stroke:var(--line); } .detail, .ring { stroke:var(--detail); } .lead { stroke:var(--kn-line); }
+  .wire { fill:none; stroke:var(--ink); stroke-width:1.6; vector-effect:non-scaling-stroke; stroke-linecap:round; pointer-events:none; }   /* leads never steal a tap from the pad beneath */
+  .glass, .hole, .slot { fill:var(--glass); }
+  .hole, .slot, .padf, .blade, .tongue, .jled, .thru { stroke:var(--detail); stroke-width:1; vector-effect:non-scaling-stroke; }
+  .padf, .blade, .tongue, .jled { fill:var(--kn); stroke:var(--kn-line); }
+  .thru { fill:var(--panel); stroke:var(--line); }
+  .hit  { fill:transparent; stroke:none; }
+  .silk, .ot, .mark { fill:var(--ink); font-family:var(--mono); pointer-events:none; }   /* silk hides with the labels eye; mark is a legend that stays */
+  .dot  { fill:var(--ink); }
+  .dk .face, .chip .face { fill:var(--glass); }
+  .mt .face, .pin .face, .btn .face, .smd .face { fill:var(--kn); stroke:var(--kn-line); }
+  .mt .edge, .btn .edge { stroke:var(--kn-line); }
+  .lt .face { fill:var(--ko); stroke:var(--ko-line); } .lt .edge { stroke:var(--ko-line); }
+  .spin { transform-box:fill-box; transform-origin:center; }
+
+  /* live states: one near-white (near-black in light) reserved for whatever is on */
+  .ot { fill:var(--live); } .orule { stroke:var(--live); stroke-width:1; vector-effect:non-scaling-stroke; opacity:.45; }
+  .pin.hi .padf, .sock.hi .hole, .jled.on, .lv3 .padf { fill:var(--live); stroke:var(--live); }
+  .pin.hi .silk, .chip.run .silk { fill:var(--ink-hi); }
+  .chip.run .face { stroke:var(--live); }
+  .led.on .face { fill:var(--live); stroke:var(--ink); }
+  .lv1 .padf { fill:var(--lv1); } .lv2 .padf { fill:var(--lv2); }
+  .cable { display:none; } .cable.in { display:inline; }
+
+  /* instruments */
+  .wk .face { fill:var(--wk); stroke:var(--wk-line); }
+  .bk .face, .drum .face { fill:var(--glass); stroke:var(--kn-line); }
+  .drum .face.top, .pad .face { fill:var(--kn); stroke:var(--kn-line); } .drum .edge { stroke:var(--kn-line); }
+  .pad.lit .face.top, .lit .face { fill:var(--live); stroke:var(--live); }
+  .press.sel .face { stroke:var(--live); }
+  .port.armed .face, .port.armed .edge, .port.linked .face, .port.linked .edge { stroke:var(--live); } .port.linked .slot { fill:var(--live); }
+  .scope { fill:none; stroke:var(--live); stroke-width:1.3; vector-effect:non-scaling-stroke; stroke-linejoin:round; }
+  .string, .cx, .air { fill:none; stroke:var(--ink); stroke-width:1.4; vector-effect:non-scaling-stroke; stroke-linecap:round; }
+  .air { stroke:var(--detail); stroke-width:1; }
+  .str.ring .string, .str.down .string { stroke:var(--live); }
+  .chd { display:none; } .chd.show { display:inline; } .cdot, .hand { fill:var(--live); } .hand { display:none; pointer-events:none; } .hand.on { display:inline; }
+  .arm { transition:transform 900ms ease; } .arm.play { transform:rotate(27deg); }
+  .deco { pointer-events:none; }   /* ornament never takes a tap meant for the part beneath */
+  .grain { fill:none; stroke:var(--detail); stroke-width:1; vector-effect:non-scaling-stroke; opacity:.75; }
+  /* a pin on the music-box barrel crosses the visible half on a sine, then waits out the hidden half */
+  @keyframes roll { 0% { transform:translateX(calc(var(--q) * -1px)); opacity:1; animation-timing-function:cubic-bezier(.37,0,.63,1); } 49.9% { transform:translateX(calc(var(--q) * 1px)); opacity:1; } 50%, 100% { transform:translateX(calc(var(--q) * 1px)); opacity:0; } }
+  .pinr { animation:roll 4s linear infinite; animation-play-state:paused; } .roll .pinr { animation-play-state:running; }
+
+  /* interface breakdowns: flat layers that slide apart along y; --gap is millimetres per layer */
+  .stack { --gap:0; }   /* set by the Layers slider */
+  /* the direction the layers travel is the normal of the plane they stand on: toward lower-left, lower-right, or straight up */
+  .stack.v0 { --dx:-0.866; --dy:0.5; } .stack.v1 { --dx:0.866; --dy:0.5; } .stack.v2 { --dx:0; --dy:-0.6; }   /* straight up reads further on screen than a diagonal, so flat lifts less */
+  .lay { transition:transform 180ms ease-out, opacity 220ms; transform:translate(calc(var(--i) * var(--gap) * var(--dx) * 1px), calc(var(--i) * var(--gap) * var(--dy) * 1px)); }
+  .vw { display:none; } .v0 .vw0, .v1 .vw1, .v2 .vw2 { display:inline; }
+  svg.still * { transition:none !important; }
+  .lab { transition:opacity 200ms; } .tight .lab { opacity:0; pointer-events:none; }
+  .stack.solo .lay { opacity:.16; pointer-events:none; } .stack.solo .lay.sel { opacity:1; pointer-events:auto; }   /* an isolated layer is the only one that takes taps */
+  .stack.solo .lay .lab { pointer-events:auto; } .lay.gone { opacity:0; pointer-events:none; }
+  .u { font-family:var(--sans); pointer-events:none; } .u.mono { font-family:var(--mono); }
+  .t1 { fill:var(--ink-hi); } .t2 { fill:var(--ink); } .tl, .livefill { fill:var(--live); } .td, .ink { fill:var(--wk-ink); } .td2 { fill:var(--wk-ink2); } .ink2 { fill:var(--ink); }
+  .sheet, .sheet2, .paper, .card, .cardd, .chip, .chipd, .float, .floatd, .field, .field2, .tile, .logo, .trk, .knb, .ic, .icd, .rule, .spark { stroke-width:1; vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round; }
+  .sheet, .sheet2, .trk { fill:var(--glass); stroke:var(--line); } .cut { fill:var(--bg); }
+  .paper, .floatd, .pill { fill:var(--wk); stroke:var(--wk-line); } .paperbit { fill:var(--wk); stroke:none; } .cardd, .chipd { fill:var(--wk); stroke:var(--wk-rule); } .tile, .logo { fill:var(--wk-rule); stroke:var(--wk-line); }
+  .card, .knb { fill:var(--kn); stroke:var(--kn-line); } .chip, .float, .field { fill:var(--body); stroke:var(--line); } .field2 { fill:var(--deck); stroke:var(--kn-line); }
+  .ic { fill:none; stroke:var(--ink-hi); } .ic.dim { stroke:var(--ink); } .icd { fill:none; stroke:var(--wk-ink); } .rule { fill:none; stroke:var(--wk-rule); }
+  .spark { fill:none; stroke:var(--ink-hi); stroke-width:1.5; } .area { fill:var(--kn); opacity:.45; }
+  .rng.sel .chip, .press.ui.sel > .chip, .cardp.sel .card { stroke:var(--live); }
+  .rng.sel text, .tabp.sel .t2, .sugp.sel .t2, .press.sel .mono, .typed { fill:var(--ink-hi); } .tabp.sel .ic { stroke:var(--live); }
+  .tabp.sel .td2 { fill:var(--wk-ink); } .chipp.sel .chipd { stroke:var(--wk-ink); stroke-width:1.6; } .toolp.sel .icd { stroke-width:2; }
+  .sendp.off { opacity:.35; }
+  .bubble { fill:var(--kn); stroke:var(--kn-line); stroke-width:1; vector-effect:non-scaling-stroke; }   /* a sent message */
+  .press.gone { display:none; }
+  .pulse { animation:pulse 1.4s ease-in-out infinite; } @keyframes pulse { 50% { opacity:.35; } }
+  svg.still .pulse { animation:none; }
+
+  /* motion in CSS only. Lengths are millimetres here: a pressed part sinks 0.75 mm */
+  .press { cursor:pointer; transition:transform 60ms ease-out; }
+  .press .face, .press .edge, .press .padf, .press .hole { transition:stroke 100ms; }
+  .press.down { transform:translateY(.75px); }
+  .press.pin.down, .press.sock.down, .press.ui.down, .press.tine.down, .press.str.down, .press.airp.down { transform:translateY(.35px); }
+  .press.wk.down, .press.bk.down, .press.pad.down, .press.drum.down { transform:translateY(2.4px); }
+  .press.down .face, .press.down .edge, .press.down .padf, .press.down .hole { stroke:var(--live); }
+  @media (hover:hover) {   /* hover only where there is a real pointer, so a tap never leaves a part lit */
+    .press:hover .face.top, .press:hover .padf, .press:hover .hole, .press:hover .string { stroke:var(--live); }
+    .press.ui:hover .chip, .press.ui:hover .card, .press.ui:hover .knb { stroke:var(--ink-hi); } .press.ui:hover .t2 { fill:var(--ink-hi); }
+  }
+  .press.plug { transition:transform 240ms ease; }
+  .press.plug.down { transform:none; }
+  .press.plug.out { transform:translate(7.35px,4.25px); }
+  .press.plug.west.out { transform:translate(-7.35px,-4.25px); }
+  .press.fader.p0 { transform:translate(-22.5px,13px); } .press.fader.p1 { transform:none; } .press.fader.p2 { transform:translate(22.5px,-13px); } .press.fader { transition:transform 200ms ease; }
+  .press.fader { will-change:transform; }
+  @media (prefers-reduced-motion:reduce){ .pinr { animation:none; } html { scroll-behavior:auto; } .press, .press.plug, .press *, figure { transition:none; } }
+
+  /* settings sliders in the plate's corner */
+  .ctl { position:absolute; top:6px; left:0; right:120px; display:flex; flex-wrap:wrap; gap:8px; pointer-events:none; }
+  .slide .play { font:inherit; font-size:11px; width:26px; height:24px; padding:0; color:var(--ink-hi); background:none; border:1px solid var(--edge); border-radius:6px; cursor:pointer; }
+  .slide .play:hover, .slide .play:focus-visible { border-color:var(--live); outline:none; }
+  .slide { display:flex; align-items:center; gap:10px; height:34px; padding:0 12px; border:1px solid var(--edge); border-radius:8px; background:var(--panel); pointer-events:auto; cursor:pointer; }
+  .slide span { letter-spacing:.14em; text-transform:uppercase; font-size:11px; }
+  .slide output { color:var(--ink-hi); min-width:4.2ch; }
+  .slide input { -webkit-appearance:none; appearance:none; width:132px; height:32px; margin:0; background:none; cursor:pointer; touch-action:none; }
+  .slide input::-webkit-slider-runnable-track { height:2px; background:var(--line); border-radius:1px; }
+  .slide input::-moz-range-track { height:2px; background:var(--line); border-radius:1px; }
+  .slide input::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; margin-top:-8px; border-radius:50%; background:var(--panel); border:2px solid var(--ink-hi); }
+  .slide input::-moz-range-thumb { width:14px; height:14px; border-radius:50%; background:var(--panel); border:2px solid var(--ink-hi); }
+  .slide input:hover::-webkit-slider-thumb, .slide input:focus-visible::-webkit-slider-thumb { background:var(--live); }
+  .slide input:hover::-moz-range-thumb, .slide input:focus-visible::-moz-range-thumb { background:var(--live); }
+  .slide input:focus { outline:none; }
+
+  /* labels can be switched off for a clean drawing; the state travels into exports */
+  .nolabels .lab, .nolabels .silk { display:none; }
+  /* the plain ground behind a figure that is exported on its own */
+  .xplate { fill:var(--panel); }
+</style>
+<style>
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:16px; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--mono); font-size:13px; padding-inline:16px; padding-block:28px 80px; }
+  main { max-width:900px; margin-inline:auto; display:grid; gap:44px; }
+  header { display:grid; gap:14px; }
+  .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 18px; }
+  h1 { margin:0; font-size:13px; font-weight:400; color:var(--ink-hi); letter-spacing:.14em; text-transform:uppercase; }
+  nav { display:flex; flex-wrap:wrap; gap:6px 8px; }
+  a.pill { display:inline-flex; align-items:center; gap:7px; } a.pill svg { fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+  nav a, .pill { font:inherit; color:var(--ink); background:none; text-decoration:none; border:1px solid var(--edge); border-radius:999px; padding:3px 10px; cursor:pointer; }
+  nav a:hover, nav a:focus-visible, .pill:hover, .pill:focus-visible { color:var(--ink-hi); border-color:var(--line); outline:none; }
+  .cat { display:grid; gap:84px; position:relative; } .cat[hidden] { display:none; }
+  /* leads between plates hang in a layer over the whole category */
+  .cables { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; z-index:1; }
+  .cab { fill:none; stroke:var(--ink-hi); stroke-width:2; stroke-linecap:round; } .cabend { fill:var(--panel); stroke:var(--ink-hi); stroke-width:2; }
+  .tabs { display:flex; flex-wrap:wrap; gap:0; border-bottom:1px solid var(--edge); } .tabs[hidden] { display:none; }
+  .tabs button { font:inherit; letter-spacing:.14em; text-transform:uppercase; color:var(--ink); background:none; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; padding:10px 16px 10px 0; margin-right:18px; cursor:pointer; }
+  .tabs button:hover, .tabs button:focus-visible { color:var(--ink-hi); outline:none; }
+  .tabs button[aria-selected="true"] { color:var(--ink-hi); border-bottom-color:var(--live); }
+  .pills { display:flex; gap:8px; }
+  footer { border-top:1px solid var(--edge); padding-top:18px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 18px; }
+  footer a { color:var(--ink-hi); text-decoration:none; border-bottom:1px solid var(--line); }
+  footer a:hover, footer a:focus-visible { border-bottom-color:var(--live); outline:none; }
+  section { display:grid; gap:12px; }
+  figure { margin:0; background:var(--panel); border:1px solid var(--edge); border-radius:22px; padding:22px 26px; display:grid; gap:6px; transition:border-color 160ms; }
+  section.active figure { border-color:var(--line); }   /* the plate's own edge marks which board has the keys */
+  .cap { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 18px; text-transform:uppercase; letter-spacing:.14em; }
+  .cap .hi { color:var(--ink-hi); text-transform:none; letter-spacing:.05em; }
+  /* the caption under a drawing is a fixed three lines (instruction, then up to two of readout), so a readout that
+     grows or shrinks never moves the drawing above it */
+  .cap.foot { display:block; height:4.5em; line-height:1.5; overflow:hidden; }
+  .cap.foot .hint { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cap.foot .readout { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; overflow-wrap:anywhere; }
+  p { margin:0; max-width:72ch; line-height:1.6; }
+  kbd { font:inherit; color:var(--ink-hi); border:1px solid var(--edge); border-radius:4px; padding:0 4px; }
+
+  .stagewrap { position:relative; }
+  svg.stage { width:100%; height:auto; display:block; touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; outline:none; }
+  svg.stage.zoomed, svg.stage.glide { touch-action:none; }   /* a figure you drag across keeps the gesture */
+  svg.stage.zoomed { cursor:grab; }
+  svg.stage.panning { cursor:grabbing; }
+  .zoom { position:absolute; top:6px; right:0; display:flex; border:1px solid var(--edge); border-radius:8px; overflow:hidden; background:var(--panel); }
+  .zoom button { font:inherit; color:var(--ink); background:none; border:0; min-width:34px; height:32px; padding:0 8px; cursor:pointer; }
+  .zoom button + button { border-left:1px solid var(--edge); }
+  .zoom button:hover, .zoom button:focus-visible { color:var(--ink-hi); background:var(--deck); outline:none; }
+
+
+  /* plate furniture: the labels eye beside the name, the export menu in the bottom corner */
+  .nm { display:inline-flex; align-items:center; gap:10px; }
+  .eye { display:inline-flex; align-items:center; justify-content:center; width:30px; height:24px; padding:0; background:none; border:1px solid var(--edge); border-radius:6px; cursor:pointer; }
+  .eye .e1 { fill:none; stroke:var(--ink); stroke-width:1.3; } .eye .e2 { fill:none; stroke:var(--ink); stroke-width:1.5; stroke-linecap:round; opacity:0; }
+  .eye:hover, .eye:focus-visible { border-color:var(--line); outline:none; } .eye:hover .e1, .eye[aria-pressed="true"] .e1 { stroke:var(--ink-hi); }
+  .eye[aria-pressed="false"] .e2 { opacity:1; }
+  .exp { position:absolute; right:0; bottom:6px; }
+  /* full screen: the panel shows one plate filling the screen above the navigation bar; the stage takes all the room left */
+  .cat.fs { display:block; background:var(--bg); padding:12px 12px 64px; overflow:hidden; }
+  .cat.fs.fake { position:fixed; inset:0; z-index:50; }
+  html.fsopen, html.fsopen body { overflow:hidden; }
+  .cat.fs > section { display:none; } .cat.fs > section.cur { display:block; height:calc(100vh - 76px); height:calc(100dvh - 76px); }
+  .cat.fs > section > p { display:none; }
+  .cat.fs > section.cur > figure { height:100%; display:flex; flex-direction:column; }
+  .cat.fs > section.cur .stagewrap { flex:1; min-height:0; }
+  .cat.fs svg.stage { width:100%; height:100%; }
+  .fsbar { display:none; } .cat.fs > .fsbar { display:flex; position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:3; align-items:center; border:1px solid var(--edge); border-radius:999px; background:var(--panel); overflow:hidden; }
+  .fsbar button { font:inherit; color:var(--ink); background:none; border:0; height:34px; min-width:40px; padding:0 12px; cursor:pointer; }
+  .fsbar button + button, .fsbar .pos + button { border-left:1px solid var(--edge); }
+  .fsbar button:hover, .fsbar button:focus-visible { color:var(--ink-hi); background:var(--deck); outline:none; }
+  .fsbar .pos { padding:0 16px; color:var(--ink-hi); white-space:nowrap; border-left:1px solid var(--edge); }
+  .exp summary { list-style:none; cursor:pointer; border:1px solid var(--edge); border-radius:8px; background:var(--panel); height:32px; padding:0 12px; display:flex; align-items:center; gap:8px; letter-spacing:.14em; text-transform:uppercase; font-size:11px; user-select:none; }
+  .exp summary::-webkit-details-marker { display:none; }
+  .exp summary::after { content:""; width:6px; height:6px; border-right:1.5px solid currentColor; border-top:1.5px solid currentColor; transform:rotate(-45deg) translateY(2px); }
+  .exp summary:hover, .exp summary:focus-visible, .exp[open] summary { color:var(--ink-hi); border-color:var(--line); outline:none; }
+  .exp.busy summary { color:var(--ink-hi); border-color:var(--live); } .exp.busy summary::after { display:none; }
+  .exp .menu { position:absolute; right:0; bottom:38px; min-width:230px; display:grid; border:1px solid var(--line); border-radius:8px; background:var(--panel); overflow:hidden; z-index:2; }
+  .exp .menu button { font:inherit; text-align:left; color:var(--ink); background:none; border:0; padding:9px 12px; cursor:pointer; display:grid; gap:2px; }
+  .exp .menu button + button { border-top:1px solid var(--edge); }
+  .exp .menu button:hover, .exp .menu button:focus-visible { color:var(--ink-hi); background:var(--deck); outline:none; }
+  .exp .menu small { font-size:11px; color:var(--ink); opacity:.8; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="top"><h1>Isometric figures · things that work</h1>
+      <div class="pills"><!--SKILL--><button type="button" class="pill" id="sound" hidden aria-label="Mute or unmute sound">sound on</button><button type="button" class="pill" id="theme" aria-label="Switch between dark and light">light</button></div></div>
+    <p>Every plate is a line drawing you can operate. Point at one and its keys go live. To look closer use the <kbd>+</kbd> <kbd>&minus;</kbd> buttons or keys or pinch on a trackpad; drag to move around once zoomed, <kbd>0</kbd> to reset.</p>
+    <div class="tabs" role="tablist" aria-label="Categories" id="tabs"></div>
+    <nav id="index" aria-label="Figures in this category"></nav>
+  </header>
+  <div id="cats"></div>
+  <footer>
+    <span>Drawn with the <a href="https://github.com/MrBongoC/ai-iso-skill" target="_blank" rel="noopener noreferrer">iso-figure skill</a> · plain SVG, no libraries</span>
+    <span>Updated <time datetime="/*ISO_DATE*/">/*HUMAN_DATE*/</time></span>
+  </footer>
+</main>
+<!--SCRIPTS-->
+<script>
+(() => {   // page wiring kept in its own scope so it cannot collide with the figure code
+  // one tab and one panel per category, in the order the figure files declared them
+  const tabBar = document.getElementById('tabs'), panels = document.getElementById('cats'), hosts = {};
+  CATS.forEach(c => { const t = document.createElement('button'); t.type = 'button'; t.setAttribute('role', 'tab'); t.dataset.cat = c.id; t.textContent = c.label; tabBar.appendChild(t);
+    const p = document.createElement('div'); p.className = 'cat'; p.id = 'cat-' + c.id; p.setAttribute('role', 'tabpanel'); p.hidden = true; panels.appendChild(p); hosts[c.id] = p; });
+  tabBar.hidden = CATS.length < 2;
+  Figures.start(hosts);
+  const nav = document.getElementById('index'), tabs = [...tabBar.querySelectorAll('button')], soundBtn = document.getElementById('sound');
+  function go(cat, slug) {
+    const defs = Figures.show(cat);
+    tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.cat === cat)));
+    nav.textContent = '';
+    defs.forEach((b, i) => { const a = document.createElement('a'); a.href = '#' + b.slug; a.textContent = `${i + 1} ${b.short}`; nav.appendChild(a); });
+    soundBtn.hidden = !CATS.find(c => c.id === cat).sound;
+    try { history.replaceState(null, '', '#' + (slug || cat)); } catch (e) { /* file:// in some browsers: the tab still switches */ }
+    if (slug) { const el = document.getElementById(slug); if (el) el.scrollIntoView(); }
+  }
+  tabs.forEach(t => t.addEventListener('click', () => go(t.dataset.cat)));
+  // open on whatever the address names: a category, or a single figure inside one
+  const [want, packed] = decodeURIComponent(location.hash.slice(1)).split('~'), hit = BOARDS.find(b => b.slug === want);
+  CATS.some(c => c.id === want) ? go(want) : hit ? go(catOf(hit), hit.slug) : go(CATS[0].id);
+  if (hit && packed) { const f = Figures.figs().find(x => x.def.slug === hit.slug); if (f) { f.restore(Figures.unpack(packed)); history.replaceState(null, '', location.hash.split('~')[0] + '~' + packed); } }
+  soundBtn.addEventListener('click', () => { Sound.mute(!Sound.muted); soundBtn.textContent = Sound.muted ? 'sound off' : 'sound on'; });
+  // theme: dark unless the reader chose light before
+  const root = document.documentElement, btn = document.getElementById('theme');
+  const setTheme = t => { root.dataset.theme = t; btn.textContent = t === 'dark' ? 'light' : 'dark'; };
+  let saved = null; try { saved = localStorage.getItem('boards-theme'); } catch (e) { /* storage unavailable: stay dark */ }
+  setTheme(saved === 'light' ? 'light' : 'dark');
+  btn.addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(t); try { localStorage.setItem('boards-theme', t); } catch (e) { /* not persisted */ } });
+})();
+</script>
+</body>
+</html>
