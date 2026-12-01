@@ -211,11 +211,3 @@ New figures and fixes are welcome. Read [AGENTS.md](AGENTS.md) first, then:
 ## License
 
 The upstream skill and its kernel are MIT licensed; see [LICENSE-upstream](.claude/skills/iso-figure/LICENSE-upstream).
-
----
-
-<div align="center">
-
-[![Star History Chart](https://api.star-history.com/svg?repos=hckmstrrahul/iso-figures&type=Date)](https://star-history.com/#hckmstrrahul/iso-figures&Date)
-
-</div>
