@@ -203,6 +203,7 @@ New figures and fixes are welcome. Read [AGENTS.md](AGENTS.md) first, then:
 ## Credits
 
 - **[Tolga Cohce](https://github.com/MrBongoC/ai-iso-skill)** wrote the original iso-figure skill and its isometric kernel (MIT). This project extends it; the kernel is kept verbatim.
+- **UI style:** the look of the figures and the page — monochrome line drawings on captioned "Fig N" plates, in dark and light — also comes from [ai-iso-skill](https://github.com/MrBongoC/ai-iso-skill) by Tolga Cohce.
 - **[Superpowers](https://github.com/obra/superpowers)** by Jesse Vincent, for the brainstorming and planning skills.
 - **[readme-wizard](https://github.com/debs-obrien/learn-agent-skills)** by Debbie O'Brien (MIT), for this README's structure.
 - **[Claude Code](https://claude.com/claude-code)** by Anthropic wrote the code, working from the skills above.
