@@ -11,7 +11,7 @@ The drawing method comes from the [iso-figure skill by Tolga Cohce](https://gith
 [![Stars](https://img.shields.io/github/stars/hckmstrrahul/iso-figures?style=for-the-badge)](https://github.com/hckmstrrahul/iso-figures/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/hckmstrrahul/iso-figures?style=for-the-badge)](https://github.com/hckmstrrahul/iso-figures/commits/main)
 
-**[Try all 88 figures → isofigures.vercel.app](https://isofigures.vercel.app)** · **[Watch the 1-minute reel on YouTube](https://www.youtube.com/watch?v=OrmhkWGjLEg)**
+**[Live site](https://isofigures.vercel.app)** · **[Watch reel](https://www.youtube.com/watch?v=OrmhkWGjLEg)**
 
 ![A fly-through of the figure grid, then a synth, kalimba, drum kit, typewriter, blender and hard disk drive being operated](docs/media/reel.gif)
 
