@@ -7,10 +7,11 @@ A Claude Code skill that draws isometric line art you can operate, and the 88 fi
 The drawing method comes from the [iso-figure skill by Tolga Cohce](https://github.com/MrBongoC/ai-iso-skill).
 
 [![Live site](https://img.shields.io/website?url=https%3A%2F%2Fisofigures.vercel.app&label=live%20site&style=for-the-badge)](https://isofigures.vercel.app)
+[![Watch the reel](https://img.shields.io/badge/YouTube-watch%20the%20reel-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=OrmhkWGjLEg)
 [![Stars](https://img.shields.io/github/stars/hckmstrrahul/iso-figures?style=for-the-badge)](https://github.com/hckmstrrahul/iso-figures/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/hckmstrrahul/iso-figures?style=for-the-badge)](https://github.com/hckmstrrahul/iso-figures/commits/main)
 
-**[Try all 88 figures → isofigures.vercel.app](https://isofigures.vercel.app)**
+**[Try all 88 figures → isofigures.vercel.app](https://isofigures.vercel.app)** · **[Watch the 1-minute reel on YouTube](https://www.youtube.com/watch?v=OrmhkWGjLEg)**
 
 ![A fly-through of the figure grid, then a synth, kalimba, drum kit, typewriter, blender and hard disk drive being operated](docs/media/reel.gif)
 
@@ -111,9 +112,9 @@ The whole library:
 
 | Category | Figures | What they do |
 |---|---|---|
+| Musical devices | 10 | Playable instruments with synthesised sound |
 | Electronics | 10 | Dev boards that boot, blink and read pins |
 | Interface | 2 | App screens pulled apart into layers |
-| Musical devices | 10 | Playable instruments with synthesised sound |
 | Mechanisms | 9 | Gears, cams and escapements on a timeline you can scrub |
 | Lab bench | 10 | Instruments joined by cables between plates |
 | Teardowns | 9 | Products exploded along one axis |

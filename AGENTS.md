@@ -8,9 +8,9 @@ A single page of interactive isometric line drawings ("figures"), grouped into c
 
 | Tab | File | Figures | Character |
 |---|---|---|---|
+| Musical devices | `music.js` | 10 | playable instruments, synthesised sound |
 | Electronics | `boards.js` | 10 | dev boards that boot, blink and read pins |
 | Interface | `ui.js` | 2 | app screens pulled apart into layers |
-| Musical devices | `music.js` | 10 | playable instruments, synthesised sound |
 | Mechanisms | `mechanisms.js` | 9 | gears, cams, escapements on a timeline scrubber |
 | Lab bench | `bench.js` | 10 | instruments joined by cables between plates |
 | Teardowns | `teardowns.js` | 9 | products exploded along one axis |

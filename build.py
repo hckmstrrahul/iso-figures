@@ -8,7 +8,7 @@ the global install (a symlink to this folder) is live at once, and the download 
 import base64, datetime, io, pathlib, shutil, zipfile
 
 import os
-ALL = ['boards.js', 'ui.js', 'music.js', 'mechanisms.js', 'bench.js', 'teardowns.js', 'desk.js', 'systems.js', 'home.js', 'maps.js']
+ALL = ['music.js', 'boards.js', 'ui.js', 'mechanisms.js', 'bench.js', 'teardowns.js', 'desk.js', 'systems.js', 'home.js', 'maps.js']
 import subprocess
 def ready(f):                                          # a file that is missing or does not parse is left out, with a warning
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src', f)
