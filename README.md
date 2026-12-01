@@ -4,6 +4,8 @@
 
 A Claude Code skill that draws isometric line art you can operate, and the 88 figures made with it.
 
+The drawing method comes from the [iso-figure skill by Tolga Cohce](https://github.com/MrBongoC/ai-iso-skill).
+
 [![Live site](https://img.shields.io/website?url=https%3A%2F%2Fisofigures.vercel.app&label=live%20site&style=for-the-badge)](https://isofigures.vercel.app)
 [![Stars](https://img.shields.io/github/stars/hckmstrrahul/iso-figures?style=for-the-badge)](https://github.com/hckmstrrahul/iso-figures/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/hckmstrrahul/iso-figures?style=for-the-badge)](https://github.com/hckmstrrahul/iso-figures/commits/main)
