@@ -151,14 +151,15 @@
   .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 18px; }
   h1 { margin:0; font-size:13px; font-weight:400; color:var(--ink-hi); letter-spacing:.14em; text-transform:uppercase; }
   nav { display:flex; flex-wrap:wrap; gap:6px 8px; }
-  a.pill { display:inline-flex; align-items:center; gap:7px; } a.pill svg { fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+  a.pill, button.pill { display:inline-flex; align-items:center; gap:7px; } .pill[hidden] { display:none; } .pills { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; }
+  .pill.icon { padding:5px 7px; } .pill.icon svg { display:block; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; } .pill.icon svg.solid { fill:currentColor; stroke:none; } a.pill svg { fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
   nav a, .pill { font:inherit; color:var(--ink); background:none; text-decoration:none; border:1px solid var(--edge); border-radius:999px; padding:3px 10px; cursor:pointer; }
   nav a:hover, nav a:focus-visible, .pill:hover, .pill:focus-visible { color:var(--ink-hi); border-color:var(--line); outline:none; }
   .cat { display:grid; gap:84px; position:relative; } .cat[hidden] { display:none; }
   /* leads between plates hang in a layer over the whole category */
   .cables { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; z-index:1; }
   .cab { fill:none; stroke:var(--ink-hi); stroke-width:2; stroke-linecap:round; } .cabend { fill:var(--panel); stroke:var(--ink-hi); stroke-width:2; }
-  .tabs { display:flex; flex-wrap:wrap; gap:0; border-bottom:1px solid var(--edge); } .tabs[hidden] { display:none; }
+  .tabs { display:flex; flex-wrap:wrap; gap:0; border-bottom:1px solid var(--edge); margin-top:22px; } .tabs[hidden] { display:none; }
   .tabs button { font:inherit; letter-spacing:.14em; text-transform:uppercase; color:var(--ink); background:none; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; padding:10px 16px 10px 0; margin-right:18px; cursor:pointer; }
   .tabs button:hover, .tabs button:focus-visible { color:var(--ink-hi); outline:none; }
   .tabs button[aria-selected="true"] { color:var(--ink-hi); border-bottom-color:var(--live); }
@@ -226,8 +227,8 @@
 <body>
 <main>
   <header>
-    <div class="top"><h1>Isometric figures · things that work</h1>
-      <div class="pills"><!--SKILL--><button type="button" class="pill" id="sound" hidden aria-label="Mute or unmute sound">sound on</button><button type="button" class="pill" id="theme" aria-label="Switch between dark and light">light</button></div></div>
+    <div class="top"><h1>Isometric figures</h1>
+      <div class="pills"><!--SKILL--><button type="button" class="pill" id="sound" hidden aria-label="Mute or unmute sound">sound on</button><button type="button" class="pill icon" id="theme" aria-label="Switch to light theme"></button><a class="pill icon" href="https://github.com/hckmstrrahul/iso-figures" target="_blank" rel="noopener noreferrer" aria-label="Source and skill on GitHub" title="GitHub"><svg class="solid" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a></div></div>
     <p>Every plate is a line drawing you can operate. Point at one and its keys go live. To look closer use the <kbd>+</kbd> <kbd>&minus;</kbd> buttons or keys or pinch on a trackpad; drag to move around once zoomed, <kbd>0</kbd> to reset.</p>
     <div class="tabs" role="tablist" aria-label="Categories" id="tabs"></div>
     <nav id="index" aria-label="Figures in this category"></nav>
@@ -265,7 +266,10 @@
   soundBtn.addEventListener('click', () => { Sound.mute(!Sound.muted); soundBtn.textContent = Sound.muted ? 'sound off' : 'sound on'; });
   // theme: dark unless the reader chose light before
   const root = document.documentElement, btn = document.getElementById('theme');
-  const setTheme = t => { root.dataset.theme = t; btn.textContent = t === 'dark' ? 'light' : 'dark'; };
+  // the button shows where it leads: a sun while dark, a moon while light
+  const SUN = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3.05 3.05l1.13 1.13M11.82 11.82l1.13 1.13M3.05 12.95l1.13-1.13M11.82 4.18l1.13-1.13"/></svg>';
+  const MOON = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z"/></svg>';
+  const setTheme = t => { root.dataset.theme = t; const to = t === 'dark' ? 'light' : 'dark'; btn.innerHTML = to === 'light' ? SUN : MOON; btn.setAttribute('aria-label', `Switch to ${to} theme`); btn.title = to + ' theme'; };
   let saved = null; try { saved = localStorage.getItem('boards-theme'); } catch (e) { /* storage unavailable: stay dark */ }
   setTheme(saved === 'light' ? 'light' : 'dark');
   btn.addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(t); try { localStorage.setItem('boards-theme', t); } catch (e) { /* not persisted */ } });

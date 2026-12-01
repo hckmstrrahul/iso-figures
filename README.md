@@ -178,6 +178,7 @@ tools/
 AGENTS.md                house rules for adding figures
 build.py                 inlines src/ into index.html and syncs the kit
 index.html               the generated site; never edited by hand
+STYLE.md                 the UI style, for reuse in other projects
 vercel.json              response headers for the deployed site
 ```
 
@@ -187,6 +188,7 @@ vercel.json              response headers for the deployed site
 |----------|-------------|
 | [SKILL.md](.claude/skills/iso-figure/SKILL.md) | The full skill: figure format, parts, motion, sound, export, checklist |
 | [AGENTS.md](AGENTS.md) | Rules for anyone, human or agent, adding figures or categories to this site |
+| [STYLE.md](STYLE.md) | The UI style: palette tokens, type, components, and a paste-in starter page |
 | [kit/src/example.js](.claude/skills/iso-figure/kit/src/example.js) | A complete example figure to copy from |
 | [Live site](https://isofigures.vercel.app) | Every figure, with its own usage note under the plate |
 
@@ -205,7 +207,7 @@ New figures and fixes are welcome. Read [AGENTS.md](AGENTS.md) first, then:
 ## Credits
 
 - **[Tolga Cohce](https://github.com/MrBongoC/ai-iso-skill)** wrote the original iso-figure skill and its isometric kernel (MIT). This project extends it; the kernel is kept verbatim.
-- **UI style:** the look of the figures and the page — monochrome line drawings on captioned "Fig N" plates, in dark and light — also comes from [ai-iso-skill](https://github.com/MrBongoC/ai-iso-skill) by Tolga Cohce.
+- **UI style:** the look of the figures and the page — monochrome line drawings on captioned "Fig N" plates, in dark and light — also comes from [ai-iso-skill](https://github.com/MrBongoC/ai-iso-skill) by Tolga Cohce. [STYLE.md](STYLE.md) writes it down — palette, type, plates and pills — with a snippet for using it in any project.
 - **[Superpowers](https://github.com/obra/superpowers)** by Jesse Vincent, for the brainstorming and planning skills.
 - **[readme-wizard](https://github.com/debs-obrien/learn-agent-skills)** by Debbie O'Brien (MIT), for this README's structure.
 - **[Claude Code](https://claude.com/claude-code)** by Anthropic wrote the code, working from the skills above.
