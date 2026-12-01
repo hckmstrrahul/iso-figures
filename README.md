@@ -1,42 +1,32 @@
+<div align="center">
+
 # Isometric Figures
 
-**A Claude Code skill for drawing isometric line art that actually works — and the 88 figures made with it.**
+A Claude Code skill that draws isometric line art you can operate, and the 88 figures made with it.
 
-Ask for "an isometric figure of a turntable" and you get a monochrome line drawing where the record spins, the arm swings over and a groove plays. Every figure is plain SVG and vanilla JavaScript, with synthesised sound, built into one self-contained HTML file.
+[![Live site](https://img.shields.io/website?url=https%3A%2F%2Fisofigures.vercel.app&label=live%20site&style=for-the-badge)](https://isofigures.vercel.app)
+[![Stars](https://img.shields.io/github/stars/hckmstrrahul/iso-figures?style=for-the-badge)](https://github.com/hckmstrrahul/iso-figures/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/hckmstrrahul/iso-figures?style=for-the-badge)](https://github.com/hckmstrrahul/iso-figures/commits/main)
 
 **[Try all 88 figures → isofigures.vercel.app](https://isofigures.vercel.app)**
 
 ![A fly-through of the figure grid, then a synth, kalimba, drum kit, typewriter, blender and hard disk drive being operated](docs/media/reel.gif)
 
-## Contents
+</div>
 
-- [What the skill makes](#what-the-skill-makes)
-- [Install the skill](#install-the-skill)
-- [Make your first figure](#make-your-first-figure)
-- [Examples](#examples)
-- [How the site was made](#how-the-site-was-made)
-- [Run this repository yourself](#run-this-repository-yourself)
-- [Credits](#credits)
-- [Licence](#licence)
+## What is this?
 
-## What the skill makes
+`iso-figure` is a skill for [Claude Code](https://claude.com/claude-code). Ask for "an isometric figure of a turntable" and Claude writes a monochrome line drawing whose parts work: the record spins, the arm swings over, a groove plays.
 
-One figure is a rounded plate, captioned like a textbook figure ("Fig 12 · Turntable"), holding an isometric line drawing whose parts do something real:
+Each figure is plain SVG and vanilla JavaScript with synthesised sound, built into one self-contained HTML file. There are no dependencies, images, fonts or network requests.
 
-- **Parts you can press.** A switch toggles, keys sound, a screen shows what you typed.
-- **A live readout.** Each plate reports its own state: rpm, note and frequency, queue depth, temperature.
-- **Sound with no samples.** Notes, clicks and motors are generated with the Web Audio API.
-- **Plate controls for free.** Zoom and pan, a labels toggle, full screen, keyboard shortcuts.
-- **Export.** Copy a link to the exact state, or download a still SVG, an interactive SVG or an MP4.
-- **No dependencies.** No npm, no bundler, no images, no fonts, no network requests.
+This repository holds the skill, a starter kit, and the source of a site with 88 figures made this way.
 
-The skill's one firm rule: *the object must do something real.* If nothing on it can be pressed, the skill picks a different object.
+## Quick Start
 
-## Install the skill
+You need Claude Code, Python 3 and Node.js. Nothing is installed from npm.
 
-You need [Claude Code](https://claude.com/claude-code). To build and check figures you also need Python 3 and Node.js (any recent version; nothing is installed from npm).
-
-**For yourself, in every project:**
+**1. Install the skill**
 
 ```bash
 git clone https://github.com/hckmstrrahul/iso-figures.git
@@ -44,41 +34,35 @@ mkdir -p ~/.claude/skills
 cp -R iso-figures/.claude/skills/iso-figure ~/.claude/skills/
 ```
 
-**For one project only** (so teammates get it with the repository):
+To install it for one project instead, copy the folder into that project's `.claude/skills/`.
 
-```bash
-mkdir -p .claude/skills
-cp -R /path/to/iso-figures/.claude/skills/iso-figure .claude/skills/
-```
+**2. Ask for a figure**
 
-Start a new Claude Code session and ask "which skills do you have?" — `iso-figure` should be in the list.
-
-What gets installed:
-
-| Path | What it is |
-|---|---|
-| `iso-figure/SKILL.md` | The drawing rules, the parts library, and the checklist Claude follows |
-| `iso-figure/kit/` | A starter project: runtime (`src/iso.js`), page shell, export menu, build script, one example figure |
-| `iso-figure/kit/tools/smoke.js` | A browser-free check that catches dead keys, missing ids and firmware errors |
-| `iso-figure/LICENSE-upstream` | The MIT licence of the skill this one extends |
-
-## Make your first figure
-
-In an empty folder, start Claude Code and ask in plain words:
+In an empty folder, start Claude Code and type:
 
 ```text
 Make an interactive isometric figure of a desk lamp with a rocker switch and a dimmer knob.
 ```
 
-Claude loads the skill, copies the kit into the folder, writes the figure in `src/`, and builds it. You can also run the steps yourself:
+Claude copies the kit into the folder, writes the figure in `src/`, builds it and checks it.
+
+**3. Build and open it yourself**
 
 ```bash
-python3 -I build.py            # writes index.html with everything inlined
-node tools/smoke.js src/<your-file>.js
-open index.html                # no server needed
+python3 -I build.py                      # writes index.html with everything inlined
+node tools/smoke.js src/<your-file>.js   # checks every figure without a browser
+open index.html                          # no server needed
 ```
 
-A figure is one JavaScript object: a `scene()` that draws it in millimetres and a `run()` that is its firmware.
+More prompts that work well:
+
+- "An isometric figure of a cassette deck. Play, stop and rewind should work and the reels should turn."
+- "Explode this phone into layers with a slider, and name each layer when I press it."
+- "Add a Geneva drive to the mechanisms tab, on a timeline I can scrub."
+
+## What a figure looks like in code
+
+One JavaScript object: `scene()` draws it in millimetres, `run()` is its firmware.
 
 ```js
 category('bench', 'Bench');
@@ -97,17 +81,9 @@ BOARDS.push({
 });
 ```
 
-Prompts that work well:
-
-- "An isometric figure of a cassette deck. Play, stop and rewind should work and the reels should turn."
-- "Explode this phone into layers with a slider, and name each layer when I press it."
-- "Add a Geneva drive to the mechanisms tab, on a timeline I can scrub."
-
-The full reference is in [`SKILL.md`](.claude/skills/iso-figure/SKILL.md).
+Every plate then gets, with no extra code: zoom and pan, a labels toggle, full screen, keyboard shortcuts, a live readout, a shareable link to its exact state, and export as still SVG, interactive SVG or MP4.
 
 ## Examples
-
-All of these are live at [isofigures.vercel.app](https://isofigures.vercel.app).
 
 <table>
   <tr>
@@ -127,7 +103,7 @@ All of these are live at [isofigures.vercel.app](https://isofigures.vercel.app).
   </tr>
 </table>
 
-The whole library, 88 figures in ten categories:
+The whole library:
 
 ![A wide grid of all 88 isometric figures](docs/media/grid.jpg)
 
@@ -144,58 +120,102 @@ The whole library, 88 figures in ten categories:
 | Home & kitchen | 10 | Appliances running a small physical model |
 | Maps & wayfinding | 10 | Stacked floors and routes with moving markers |
 
-## How the site was made
+## How it was made
 
-The whole site was built in conversation with Claude Code. No figure was drawn by hand in a design tool.
+The site was built in conversation with Claude Code. No figure was drawn by hand in a design tool.
 
-**The drawing method.** Everything starts from the [iso-figure skill by Tolga Cohce](https://github.com/MrBongoC/ai-iso-skill). Its kernel projects boxes and cylinders given in millimetres into isometric SVG, and is kept unchanged in `kit/src/iso.js`. This repository's copy of the skill adds to it:
+```mermaid
+graph LR
+    Prompt[Your prompt] --> Skill[iso-figure skill]
+    Skill --> Src[src/category.js]
+    Src --> Build[build.py]
+    Build --> Page[index.html]
+    Src --> Smoke[tools/smoke.js]
+    Page --> Browser[Checked in a browser]
+    Page --> Site[isofigures.vercel.app]
+```
 
-- a scene builder that depth-sorts parts, so a figure is described as a list of solids;
-- the plate runtime: zoom and pan, labels toggle, full screen, sliders, timelines, keyboard handling;
+The drawing method comes from the [iso-figure skill by Tolga Cohce](https://github.com/MrBongoC/ai-iso-skill). Its kernel projects boxes and cylinders into isometric SVG and is kept unchanged in `kit/src/iso.js`. This repository's version adds:
+
+- a scene builder that depth-sorts parts, so a figure is a list of solids;
+- the plate runtime: zoom, labels, full screen, sliders, timelines, keyboard handling;
 - a sound module (tones, filtered noise, plucked strings) with no audio files;
 - cables between plates, so a signal generator can feed an oscilloscope;
 - export of a link, a still SVG, an interactive SVG or an MP4;
 - a smoke test that runs every figure's firmware without a browser;
-- a verification checklist Claude must complete in a real browser before calling a figure done.
+- a checklist Claude must complete in a real browser before calling a figure done.
 
-**The workflow for each figure.** Decide what pressing a part produces. Draw it from the parts library. Write its firmware as one state object. Build, run the smoke test, then operate it in a browser. [`AGENTS.md`](AGENTS.md) holds the house rules for anyone, human or agent, who continues the site.
-
-**Skills and tools used along the way**
+Skills and tools used along the way:
 
 | Skill or tool | Used for |
 |---|---|
 | `iso-figure` (this repository) | Drawing and wiring every figure |
-| [Superpowers](https://github.com/obra/superpowers) — brainstorming and plan-writing skills | Shaping the design and the build plan for larger pieces of work |
-| [Vercel plugin](https://vercel.com/docs) for Claude Code — deploy skill | Publishing the site |
-| Headless Chrome and ffmpeg | Rendering the animation at the top of this page, frame by frame, from the live figures |
+| [Superpowers](https://github.com/obra/superpowers) brainstorming and planning skills | Shaping the design and build plan for larger pieces of work |
+| Vercel plugin for Claude Code, deploy skill | Publishing the site |
+| [readme-wizard](https://github.com/debs-obrien/learn-agent-skills) | Structuring this README |
+| Headless Chrome and ffmpeg | Rendering the animation above, frame by frame, from the live figures |
 
-## Run this repository yourself
+## Project Structure
 
-```bash
-git clone https://github.com/hckmstrrahul/iso-figures.git
-cd iso-figures
-python3 -I build.py                 # rebuilds index.html from src/
-node tools/smoke.js src/music.js    # checks one category file
-open index.html
+```
+.claude/
+  skills/
+    iso-figure/          the skill
+      kit/               starter project: runtime, shell, export, build script, example figure
+      LICENSE-upstream   MIT licence of the skill this one extends
+      SKILL.md           drawing rules, parts library, verification checklist
+docs/
+  media/                 images used in this README
+src/
+  <category>.js          one file per tab (bench, boards, desk, home, maps, mechanisms, music, systems, teardowns, ui)
+  export.js              export menu: link, SVG, video
+  iso.js                 kernel, scene builder, parts library, sound, figure runtime
+  shell.html             page chrome and palette
+tools/
+  smoke.js               browser-free check of a category file
+AGENTS.md                house rules for adding figures
+build.py                 inlines src/ into index.html and syncs the kit
+index.html               the generated site; never edited by hand
+vercel.json              response headers for the deployed site
 ```
 
-| Path | What it holds |
-|---|---|
-| `index.html` | The generated site. Never edited by hand |
-| `src/iso.js` | Kernel, scene builder, parts library, sound, figure runtime |
-| `src/<category>.js` | One file per tab |
-| `src/shell.html` | Page chrome and palette |
-| `build.py` | Inlines `src/` into `index.html` and syncs the skill's kit |
-| `.claude/skills/iso-figure/` | The skill |
-| `AGENTS.md` | Rules for adding figures and categories |
+## Documentation
+
+| Resource | Description |
+|----------|-------------|
+| [SKILL.md](.claude/skills/iso-figure/SKILL.md) | The full skill: figure format, parts, motion, sound, export, checklist |
+| [AGENTS.md](AGENTS.md) | Rules for anyone, human or agent, adding figures or categories to this site |
+| [kit/src/example.js](.claude/skills/iso-figure/kit/src/example.js) | A complete example figure to copy from |
+| [Live site](https://isofigures.vercel.app) | Every figure, with its own usage note under the plate |
+
+## Contributing
+
+New figures and fixes are welcome. Read [AGENTS.md](AGENTS.md) first, then:
+
+1. Add or edit a figure in `src/<category>.js`. Do not edit `index.html`.
+2. Run `python3 -I build.py` and `node tools/smoke.js src/<category>.js`.
+3. Operate the figure in a browser, and say in the pull request what you checked.
+
+<a href="https://github.com/hckmstrrahul/iso-figures/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=hckmstrrahul/iso-figures" alt="Contributors" />
+</a>
 
 ## Credits
 
 - **[Tolga Cohce](https://github.com/MrBongoC/ai-iso-skill)** wrote the original iso-figure skill and its isometric kernel (MIT). This project extends it; the kernel is kept verbatim.
 - **[Superpowers](https://github.com/obra/superpowers)** by Jesse Vincent, for the brainstorming and planning skills.
+- **[readme-wizard](https://github.com/debs-obrien/learn-agent-skills)** by Debbie O'Brien (MIT), for this README's structure.
 - **[Claude Code](https://claude.com/claude-code)** by Anthropic wrote the code, working from the skills above.
 - The music box plays Brahms' *Wiegenlied*, Op. 49 No. 4 (1868), which is in the public domain.
 
-## Licence
+## License
 
-The upstream skill and its kernel are MIT licensed; see [`LICENSE-upstream`](.claude/skills/iso-figure/LICENSE-upstream).
+The upstream skill and its kernel are MIT licensed; see [LICENSE-upstream](.claude/skills/iso-figure/LICENSE-upstream).
+
+---
+
+<div align="center">
+
+[![Star History Chart](https://api.star-history.com/svg?repos=hckmstrrahul/iso-figures&type=Date)](https://star-history.com/#hckmstrrahul/iso-figures&Date)
+
+</div>
